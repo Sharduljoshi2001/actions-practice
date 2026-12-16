@@ -1,0 +1,29 @@
+name: Repository checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  required-files:
+    name: Required files exist
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Check the required files
+        run: |
+          for file in README.md .gitignore .github/CODEOWNERS; do
+            if [ ! -f "$file" ]; then
+              echo "::error::Missing file: $file"
+              missing=1
+            fi
+          done
+          exit ${missing:-0}
